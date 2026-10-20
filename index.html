@@ -455,12 +455,6 @@
             return (Object.keys(antwoorden).length / totaalVragen) * 100;
           }, [antwoorden]);
 
-          // Verder dan dit thema kan niet: alle eerdere thema's moeten compleet zijn
-          const maxBereikbaarThema = useMemo(() => {
-            const eersteOnvoltooide = voortgangPerThema.findIndex(p => p < 100);
-            return eersteOnvoltooide === -1 ? themas.length - 1 : eersteOnvoltooide;
-          }, [voortgangPerThema]);
-
           // Scores worden berekend als gemiddelde van antwoorden (1-5) en getoond op een 1-10 schaal
           const scoresPerThema = useMemo(() => {
             return themas.map(thema => {
@@ -821,8 +815,7 @@
                       {themas.map((t, index) => (
                         <button
                           key={t.id}
-                          onClick={() => { if (index <= maxBereikbaarThema) setHuidigThema(index); }}
-                          disabled={index > maxBereikbaarThema}
+                          onClick={() => setHuidigThema(index)}
                           style={{
                             padding: '8px 16px',
                             borderRadius: '8px',
@@ -831,8 +824,7 @@
                             color: huidigThema === index ? t.kleur : '#6B7280',
                             fontWeight: '500',
                             fontSize: '0.85rem',
-                            cursor: index <= maxBereikbaarThema ? 'pointer' : 'not-allowed',
-                            opacity: index <= maxBereikbaarThema ? 1 : 0.45,
+                            cursor: 'pointer',
                             whiteSpace: 'nowrap',
                             display: 'flex',
                             alignItems: 'center',
@@ -1036,17 +1028,16 @@
                     {huidigThema < themas.length - 1 ? (
                       <button
                         onClick={() => { setHuidigThema(huidigThema + 1); window.scrollTo(0, 0); }}
-                        disabled={voortgangPerThema[huidigThema] < 100}
                         style={{
                           flex: 1,
                           minWidth: '120px',
                           padding: '14px 24px',
                           borderRadius: '10px',
                           border: 'none',
-                          background: voortgangPerThema[huidigThema] === 100 ? thema.kleur : '#D1D5DB',
+                          background: thema.kleur,
                           color: 'white',
                           fontWeight: '600',
-                          cursor: voortgangPerThema[huidigThema] === 100 ? 'pointer' : 'not-allowed'
+                          cursor: 'pointer'
                         }}
                       >
                         Volgende thema →
@@ -1082,16 +1073,6 @@
                       marginTop: '12px' 
                     }}>
                       Beantwoord alle vragen om de resultaten te bekijken
-                    </p>
-                  )}
-                  {voortgangPerThema[huidigThema] < 100 && huidigThema < themas.length - 1 && (
-                    <p style={{ 
-                      textAlign: 'center', 
-                      color: '#EF4444', 
-                      fontSize: '0.9rem', 
-                      marginTop: '12px' 
-                    }}>
-                      Beantwoord alle stellingen van dit thema om verder te gaan
                     </p>
                   )}
                 </div>
